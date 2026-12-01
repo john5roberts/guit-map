@@ -4,6 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Guit-Map</title>
+<!-- Consolidated maintenance version: preserve original UI, anchor placement, and box semantics. -->
 <style>
 :root{
   --board-w:183px;
@@ -49,7 +50,6 @@ button,select{font:inherit}
   isolation:isolate!important;
 }.openrow{position:absolute;top:0;left:0;width:100%;height:var(--head-h);pointer-events:none}.open{position:absolute;top:32px;transform:translateX(-50%);width:23px;height:23px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#111;background:transparent;border:0;pointer-events:auto;z-index:2}.open.black,.mark.black{background:var(--black);color:#fff}.open.blue,.mark.blue{background:var(--blue);color:#fff}.open.gray,.mark.gray{background:var(--gray);color:#111;z-index:15}.nut{position:absolute;top:calc(var(--head-h) - 4px);left:0;width:100%;height:var(--nut-h);background:#141414;z-index:5}.board{position:relative;width:100%;height:var(--board-h);overflow:visible}.fret{position:absolute;left:0;width:100%;height:3px;background:linear-gradient(#eee,#888,#eee);box-shadow:0 1px 2px #0006;z-index:2}.string{position:absolute;top:0;height:100%;transform:translateX(-50%);background:linear-gradient(to right,#666,#ddd,#666);border-radius:999px;z-index:3;cursor:pointer}.inlay{position:absolute;width:14px;height:14px;border-radius:50%;background:rgba(245,245,245,.92);left:50%;transform:translate(-50%,-50%);z-index:1}.hit{position:absolute;width:24px;transform:translate(-50%,-50%);border-radius:14px;cursor:pointer;z-index:8}.mark{position:absolute;width:23px;height:23px;border-radius:50%;display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50%);font-size:14px;z-index:10;box-shadow:0 2px 6px #0004;cursor:pointer}.root{outline:none!important}.money{border:3px solid var(--blue)}.triad{background:var(--pink)!important;color:#fff!important;border:2px solid #b00063}.chordring,.triadrootring,.keyrootring{position:absolute;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}.chordring{width:29px;height:29px;border:3px solid var(--green);background:transparent!important;z-index:18;box-shadow:0 0 0 1px #0005}.triadrootring{width:39px;height:39px;border:3px solid var(--green);background:transparent!important;z-index:19;box-shadow:0 0 0 1px #0005}.keyrootring{width:35px;height:35px;border:1.5px solid #000;background:transparent!important;z-index:16;box-shadow:0 0 0 1px #0005}.triadghost{background:transparent!important;color:var(--green)!important;text-shadow:0 1px 2px #000,0 0 2px #000;box-shadow:none!important;z-index:20;pointer-events:none;font-weight:700}.triadpentdot{position:absolute;width:18px;height:18px;border-radius:50%;background:var(--blue);transform:translate(-50%,-50%);z-index:9;pointer-events:none;box-shadow:0 1px 4px #0005;display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;text-shadow:0 1px 2px #000}.keyposdot{position:absolute;width:7px;height:7px;border-radius:50%;background:#000;border:1px solid #fff;transform:translate(-50%,-50%);z-index:16;pointer-events:none;box-shadow:0 1px 2px #0006}.fretlab{position:absolute;right:-18px;transform:translateY(-50%);width:18px;text-align:center;color:#666;z-index:16;border:0;background:transparent;font-size:14px;cursor:pointer;padding:0}.stringlab{position:absolute;border:0;background:transparent;color:#666;font-size:13px;width:18px;height:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:18;padding:0}.stringlab.on,.fretlab.on{color:#111;font-weight:700;text-decoration:underline}.frethi,.stringhi,.cellhi{position:absolute;background:rgba(255,255,255,.45);z-index:1;pointer-events:none}.frethi{left:0;width:100%}.openfrethi{position:absolute;left:0;top:18px;width:100%;height:30px;background:rgba(255,255,255,.45);z-index:0;pointer-events:none}.stringhi{top:0;height:100%}.plinksvg,.segfill{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}.plinksvg{z-index:9}.segfill{z-index:12}.segmark{position:absolute;border-radius:999px;z-index:13;pointer-events:auto;box-shadow:0 1px 5px #0005;cursor:pointer}.segmark.blue{background:var(--blue)}.segmark.red{background:#d21818}.playlabel{position:absolute;display:flex;gap:8px;align-items:center;z-index:30;pointer-events:none;transform:translateY(-50%)}.playlabel .now,.playlabel .next{background:rgba(255,255,255,.88);border-radius:10px;padding:6px 9px;box-shadow:0 2px 8px #0003;line-height:1}.playlabel .now{font-size:26px;color:#111}.playlabel .next{font-size:14px;color:#888}
 .triadmodal{position:fixed;inset:0;background:#0005;display:none;align-items:center;justify-content:center;z-index:999}.triadmodal.on{display:flex}.triadbox{background:#fff;border-radius:18px;padding:16px;box-shadow:0 10px 30px #0005;min-width:210px}.triadbox h3{margin:0 0 10px;font-size:16px}.triadgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.triadgrid label{display:flex;gap:5px;align-items:center;justify-content:center;border:1px solid #bbb;border-radius:10px;padding:6px;background:#fafafa}.triadactions{display:flex;gap:8px;justify-content:flex-end}.triadactions button{border:1px solid #aaa;background:#fff;border-radius:9px;padding:6px 10px;cursor:pointer}
-.mark.triad{}
 .triadlabel{display:flex;align-items:center;justify-content:center;width:23px;height:23px;}
 
 /* Final triad/root overlay corrections */
@@ -59,13 +59,8 @@ button,select{font:inherit}
 .triadghost{color:#00cc00!important;background:transparent!important;text-shadow:0 1px 2px #000,0 0 2px #000!important;}
 
 
-
-
-
-
 .playmenubtn{font-size:15px;line-height:1.1}
 .playmenubtn.on{box-shadow:inset 0 0 0 2px var(--yellow),0 8px 24px #0001}
-
 
 
 .playrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;font-size:14px}
@@ -77,7 +72,6 @@ button,select{font:inherit}
 .displaybox{position:fixed;left:12px;top:12px;background:#fff;border-radius:18px;padding:12px;box-shadow:0 10px 30px #0005;width:152px;max-height:calc(100vh - 24px);overflow:auto;pointer-events:auto;display:grid;gap:8px}
 .displaybox h3{margin:0 0 2px;font-size:16px}
 .displayrow{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px}
-
 
 
 .triadsettingsbtn{font-size:15px;line-height:1.1}
@@ -786,8 +780,6 @@ select option, .sel option, #keySel option, #modeSel option{
 }
 
 
-
-
 /* BPM controller: actual class names used in the document */
 .bpmctl,
 .playbpm{
@@ -812,7 +804,6 @@ select option, .sel option, #keySel option, #modeSel option{
   color:#fff!important;
   text-shadow:none!important;
 }
-
 
 
 .bpmlab{
@@ -846,8 +837,6 @@ select option, .sel option, #keySel option, #modeSel option{
 .chordbox .cline.playing{
   background:transparent!important;
 }
-
-
 
 
 /* BPM: black interior, wider symmetric spacing, softer white outline */
@@ -890,7 +879,6 @@ select option, .sel option, #keySel option, #modeSel option{
 }
 
 
-
 .playbpm .bpmlab{
   font-weight:700!important;
   letter-spacing:.2px!important;
@@ -900,9 +888,6 @@ select option, .sel option, #keySel option, #modeSel option{
 .popup-open{
   box-shadow:inset 0 0 0 2px var(--yellow),0 10px 24px rgba(0,0,0,.35)!important;
 }
-
-
-
 
 
 /* === Fretboard 2.90: popup active-state repair === */
@@ -997,8 +982,6 @@ select option, .sel option, #keySel option, #modeSel option{
 }
 
 
-
-
 /* Prevent any measurement helper from flashing hidden popups */
 .chordmodal:not(.on),
 .triadmodal:not(.on){
@@ -1018,11 +1001,6 @@ select option, .sel option, #keySel option, #modeSel option{
 .triadactions{
   display:none!important;
 }
-
-
-
-
-
 
 
 /* === Fretboard 2.90: chord popup as playback display === */
@@ -1061,9 +1039,6 @@ select option, .sel option, #keySel option, #modeSel option{
 }
 
 
-
-
-
 /* === Fretboard 2.90: final panel-font normalization, dropdown-list-only cleanup === */
 
 /* Force identical visible font size for all side-panel button labels and nested text */
@@ -1073,8 +1048,6 @@ select option, .sel option, #keySel option, #modeSel option{
   font-weight:700!important;
   letter-spacing:.1px!important;
 }
-
-
 
 
 /* Keep the closed dropdown buttons exactly in the normal app style.
@@ -1102,8 +1075,6 @@ button.posbtn, button.posbtn *, button.chordbar, button.chordbar *, button.reset
   font-weight:700!important;
   letter-spacing:.1px!important;
 }
-
-
 
 
 /* Restore closed dropdown buttons to the pre-2.74 behavior */
@@ -1140,17 +1111,10 @@ button.posbtn, button.posbtn *, button.chordbar, button.chordbar *, button.reset
 /* === Fretboard 2.90: cleaner play/stop icon styling === */
 
 
-
-
-
-
 /* Make the stop square a little larger visually */
 
 
-
 /* === Fretboard 2.90: play/stop glyph only === */
-
-
 
 
 /* No hover/active/on background, ever */
@@ -1159,9 +1123,7 @@ button.posbtn, button.posbtn *, button.chordbar, button.chordbar *, button.reset
 /* Stop square slightly larger */
 
 
-
 /* === Fretboard 2.90: CSS-drawn play/stop glyphs, no emoji rendering === */
-
 
 
 .playGlyph{
@@ -1336,7 +1298,6 @@ button.posbtn, button.posbtn *, button.chordbar, button.chordbar *, button.reset
 }
 
 
-
 #chordDialog .chordbox .cline.chordDisabled{
   opacity:.68!important;
   cursor:default!important;
@@ -1446,10 +1407,6 @@ button.posbtn, button.posbtn *, button.chordbar, button.chordbar *, button.reset
 }
 #displayToolsBtn{order:998 !important;}
 #resetBtn{order:999 !important;}
-
-
-
-
 
 
 /* === Guit-Map 3.23: pin Tools and Reset to bottom === */
@@ -1668,11 +1625,7 @@ button.posbtn, button.posbtn *, button.chordbar, button.chordbar *, button.reset
 }
 
 
-
-
-
 /* === Guit-Map 3.36: white T/t labels === */
-
 
 
 /* === Guit-Map 3.40: explicit triad label colors === */
@@ -1688,7 +1641,6 @@ button.posbtn, button.posbtn *, button.chordbar, button.chordbar *, button.reset
   font-weight:900 !important;
   text-shadow:none !important;
 }
-
 
 
 /* === Fretboard 3.45: alternating concentric-circle markers === */
@@ -1827,7 +1779,6 @@ button.posbtn, button.posbtn *, button.chordbar, button.chordbar *, button.reset
 }
 
 
-
 /* === Fretboard 3.48: restore all three standard rings === */
 /* Center disk plus three equal-width surrounding rings. The tonic keeps
    its separate fourth, half-width key-root ring. */
@@ -1888,7 +1839,6 @@ button.posbtn, button.posbtn *, button.chordbar, button.chordbar *, button.reset
 }
 
 
-
 /* === Fretboard 3.50: widen selected background gaps by 20% === */
 /* The center disk is unchanged. The first ring is trimmed at its inner edge,
    increasing the center-to-first-ring background gap by 20%. */
@@ -1931,7 +1881,6 @@ button.posbtn, button.posbtn *, button.chordbar, button.chordbar *, button.reset
     #000 76.2% 93%,
     transparent 94% 100%)!important;
 }
-
 
 
 /* === Fretboard 3.51: widen the selected gaps by another 20% === */
@@ -2015,7 +1964,6 @@ button.posbtn, button.posbtn *, button.chordbar, button.chordbar *, button.reset
 }
 
 
-
 /* === Fretboard 3.55: fixed concentric-marker geometry + thinner root halo ===
    This block intentionally overrides all earlier experimental ring geometry.
 
@@ -2064,7 +2012,6 @@ button.posbtn, button.posbtn *, button.chordbar, button.chordbar *, button.reset
   background:transparent!important;
   box-shadow:0 0 8px rgba(255,255,255,.32)!important;
 }
-
 
 
 /* === Fretboard 3.56: expose background between root rings ===
@@ -2344,9 +2291,9 @@ html, body, body *{
 
 .fixedBoxIcon{width:36px!important;height:36px!important;display:block!important;margin:auto!important;overflow:visible!important}
 .fixedBoxDot{fill:#39a85a!important;stroke:rgba(255,255,255,.16)!important;stroke-width:2!important}
-.fixedBoxLabel{fill:rgba(255,255,255,.36)!important;font-size:74px!important;font-weight:900!important;font-stretch:condensed!important;text-anchor:middle!important;dominant-baseline:middle!important;font-family:"Arial Narrow","Roboto Condensed",Impact,Arial,Helvetica,sans-serif!important}
-#box1Btn.on .fixedBoxDot,#box2Btn.on .fixedBoxDot,#box3Btn.on .fixedBoxDot,#box4Btn.on .fixedBoxDot,#box5Btn.on .fixedBoxDot{fill:#4ee07a!important;stroke:rgba(255,255,255,.24)!important}
-#box1Btn.on .fixedBoxLabel,#box2Btn.on .fixedBoxLabel,#box3Btn.on .fixedBoxLabel,#box4Btn.on .fixedBoxLabel,#box5Btn.on .fixedBoxLabel{fill:rgba(255,255,255,.44)!important}
+.fixedBoxLabel{fill:rgba(246,249,255,.95)!important;font-size:34px!important;font-weight:700!important;text-anchor:middle!important;dominant-baseline:middle!important;font-family:Arial,Helvetica,sans-serif!important;paint-order:stroke!important;stroke:rgba(8,11,16,.55)!important;stroke-width:2px!important;stroke-linejoin:round!important}
+#box1Btn.on .fixedBoxDot,#box2Btn.on .fixedBoxDot,#box3Btn.on .fixedBoxDot,#box4Btn.on .fixedBoxDot,#box5Btn.on .fixedBoxDot{fill:#4ee07a!important;stroke:rgba(255,255,255,.34)!important}
+#box1Btn.on .fixedBoxLabel,#box2Btn.on .fixedBoxLabel,#box3Btn.on .fixedBoxLabel,#box4Btn.on .fixedBoxLabel,#box5Btn.on .fixedBoxLabel{fill:#ffffff!important;stroke:rgba(8,11,16,.62)!important}
 
 
 .cageIcon{width:30px!important;height:30px!important;display:block!important;margin:auto!important}
@@ -2895,6 +2842,15 @@ body{
   box-shadow:none!important;
 }
 
+
+/* Guit-Map: anchor button beside Box 5; Triad in former Info slot; Info above Tools. */
+#pentBoxLockBtn.armed{border-color:#fff!important;box-shadow:inset 0 0 0 2px rgba(255,255,255,.75),0 0 10px rgba(255,255,255,.28)!important}
+.pentAnchorPreview{position:absolute;width:23px;height:23px;border-radius:50%;background:#fff!important;border:2px solid #293244;box-shadow:0 0 0 2px rgba(255,255,255,.38),0 2px 7px rgba(0,0,0,.5);transform:translate(-50%,-50%);pointer-events:none;z-index:70}
+
+#pentBoxLockBtn{cursor:pointer!important}
+.pentBoxLockIcon{display:block;width:30px;height:30px;margin:auto;fill:none;stroke:#39a85a;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.pentBoxLockIcon circle{fill:#39a85a;stroke:none}
+#infoBtn.infoBottomBtn{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;max-width:44px!important;max-height:44px!important;border-radius:10px!important;flex-shrink:0!important;align-self:center!important;order:9997!important}
 </style>
 </head>
 <body>
@@ -2944,58 +2900,66 @@ body{
 
         <button id="box1Btn" class="editmodebtn" type="button" aria-label="Pentatonic Box 1, starting interval 6" title="Pentatonic Box 1 • Interval 6">
           <svg class="fixedBoxIcon" viewBox="0 0 100 100" aria-hidden="true">
-            <circle class="fixedBoxDot" cx="41.5" cy="17.9" r="8.5"></circle>
-            <circle class="fixedBoxDot" cx="58.5" cy="17.9" r="8.5"></circle>
-            <circle class="fixedBoxDot" cx="75.5" cy="17.9" r="8.5"></circle>
-            <circle class="fixedBoxDot" cx="24.5" cy="60.7" r="8.5"></circle>
-            <circle class="fixedBoxDot" cx="7.5" cy="82.1" r="8.5"></circle>
-            <circle class="fixedBoxDot" cx="92.5" cy="82.1" r="8.5"></circle>
-          
-            <text class="fixedBoxLabel" x="50" y="54">6</text>
+            <circle class="fixedBoxDot" cx="43.2" cy="35.1" r="6.8"></circle>
+            <circle class="fixedBoxDot" cx="56.8" cy="35.1" r="6.8"></circle>
+            <circle class="fixedBoxDot" cx="70.4" cy="35.1" r="6.8"></circle>
+            <circle class="fixedBoxDot" cx="29.6" cy="69.4" r="6.8"></circle>
+            <circle class="fixedBoxDot" cx="16.0" cy="86.5" r="6.8"></circle>
+            <circle class="fixedBoxDot" cx="84.0" cy="86.5" r="6.8"></circle>
+            <text class="fixedBoxLabel" x="19" y="15">6</text>
           </svg>
         </button>
         <button id="box2Btn" class="editmodebtn" type="button" aria-label="Pentatonic Box 2, starting interval 1" title="Pentatonic Box 2 • Interval 1">
           <svg class="fixedBoxIcon" viewBox="0 0 100 100" aria-hidden="true">
-            <circle class="fixedBoxDot" cx="7.5" cy="28.6" r="8.5"></circle>
-            <circle class="fixedBoxDot" cx="75.5" cy="28.6" r="8.5"></circle>
-            <circle class="fixedBoxDot" cx="92.5" cy="28.6" r="8.5"></circle>
-            <circle class="fixedBoxDot" cx="58.5" cy="50.0" r="8.5"></circle>
-            <circle class="fixedBoxDot" cx="24.5" cy="71.4" r="8.5"></circle>
-            <circle class="fixedBoxDot" cx="41.5" cy="71.4" r="8.5"></circle>
-          
-            <text class="fixedBoxLabel" x="50" y="54">1</text>
+            <circle class="fixedBoxDot" cx="16.0" cy="52.3" r="6.8"></circle>
+            <circle class="fixedBoxDot" cx="70.4" cy="52.3" r="6.8"></circle>
+            <circle class="fixedBoxDot" cx="84.0" cy="52.3" r="6.8"></circle>
+            <circle class="fixedBoxDot" cx="56.8" cy="69.4" r="6.8"></circle>
+            <circle class="fixedBoxDot" cx="29.6" cy="86.5" r="6.8"></circle>
+            <circle class="fixedBoxDot" cx="43.2" cy="86.5" r="6.8"></circle>
+            <text class="fixedBoxLabel" x="19" y="15">1</text>
           </svg>
         </button>
         <button id="box3Btn" class="editmodebtn" type="button" aria-label="Pentatonic Box 3, starting interval 2" title="Pentatonic Box 3 • Interval 2">
           <svg class="fixedBoxIcon" viewBox="0 0 100 100" aria-hidden="true">
-            <circle class="fixedBoxDot" cx="41.5" cy="17.9" r="8.5"></circle>
-            <circle class="fixedBoxDot" cx="58.5" cy="60.7" r="8.5"></circle>
-            <circle class="fixedBoxDot" cx="92.5" cy="60.7" r="8.5"></circle>
-            <circle class="fixedBoxDot" cx="75.5" cy="82.1" r="8.5"></circle>
-          
-            <text class="fixedBoxLabel" x="50" y="54">2</text>
+            <circle class="fixedBoxDot" cx="43.2" cy="35.1" r="6.8"></circle>
+            <circle class="fixedBoxDot" cx="56.8" cy="69.4" r="6.8"></circle>
+            <circle class="fixedBoxDot" cx="84.0" cy="69.4" r="6.8"></circle>
+            <circle class="fixedBoxDot" cx="70.4" cy="86.5" r="6.8"></circle>
+            <text class="fixedBoxLabel" x="19" y="15">2</text>
           </svg>
         </button>
         <button id="box4Btn" class="editmodebtn" type="button" aria-label="Pentatonic Box 4, starting interval 3" title="Pentatonic Box 4 • Interval 3">
           <svg class="fixedBoxIcon" viewBox="0 0 100 100" aria-hidden="true">
-            <circle class="fixedBoxDot" cx="58.5" cy="17.9" r="8.5"></circle>
-            <circle class="fixedBoxDot" cx="92.5" cy="17.9" r="8.5"></circle>
-            <circle class="fixedBoxDot" cx="75.5" cy="39.3" r="8.5"></circle>
-            <circle class="fixedBoxDot" cx="41.5" cy="60.7" r="8.5"></circle>
-            <circle class="fixedBoxDot" cx="24.5" cy="82.1" r="8.5"></circle>
-          
-            <text class="fixedBoxLabel" x="50" y="54">3</text>
+            <circle class="fixedBoxDot" cx="56.8" cy="35.1" r="6.8"></circle>
+            <circle class="fixedBoxDot" cx="84.0" cy="35.1" r="6.8"></circle>
+            <circle class="fixedBoxDot" cx="70.4" cy="52.3" r="6.8"></circle>
+            <circle class="fixedBoxDot" cx="43.2" cy="69.4" r="6.8"></circle>
+            <circle class="fixedBoxDot" cx="29.6" cy="86.5" r="6.8"></circle>
+            <text class="fixedBoxLabel" x="19" y="15">3</text>
           </svg>
         </button>
         <button id="box5Btn" class="editmodebtn" type="button" aria-label="Pentatonic Box 5, starting interval 5" title="Pentatonic Box 5 • Interval 5">
           <svg class="fixedBoxIcon" viewBox="0 0 100 100" aria-hidden="true">
-            <circle class="fixedBoxDot" cx="24.5" cy="28.6" r="8.5"></circle>
-            <circle class="fixedBoxDot" cx="92.5" cy="28.6" r="8.5"></circle>
-            <circle class="fixedBoxDot" cx="41.5" cy="71.4" r="8.5"></circle>
-            <circle class="fixedBoxDot" cx="58.5" cy="71.4" r="8.5"></circle>
-            <circle class="fixedBoxDot" cx="75.5" cy="71.4" r="8.5"></circle>
-          
-            <text class="fixedBoxLabel" x="50" y="54">5</text>
+            <circle class="fixedBoxDot" cx="29.6" cy="52.3" r="6.8"></circle>
+            <circle class="fixedBoxDot" cx="84.0" cy="52.3" r="6.8"></circle>
+            <circle class="fixedBoxDot" cx="43.2" cy="86.5" r="6.8"></circle>
+            <circle class="fixedBoxDot" cx="56.8" cy="86.5" r="6.8"></circle>
+            <circle class="fixedBoxDot" cx="70.4" cy="86.5" r="6.8"></circle>
+            <text class="fixedBoxLabel" x="19" y="15">5</text>
+          </svg>
+        </button>
+        <button id="pentBoxLockBtn" class="editmodebtn" type="button" aria-label="Pentatonic box anchor" title="Choose a starting note, then a pentatonic box">
+          <svg class="pentBoxLockIcon" viewBox="0 0 36 36" aria-hidden="true">
+            <circle cx="18" cy="7.5" r="3.1"/>
+            <path d="M18 10.6 V29 M11 15 H25 M8 23 C8 29 12 33 18 33 C24 33 28 29 28 23 M8 23 L5 26 M28 23 L31 26"/>
+          </svg>
+        </button>
+        <button id="intervalBtn" class="editmodebtn" type="button" aria-label="Intervals" title="Intervals">
+          <svg class="intervalIcon" viewBox="0 0 36 36" aria-hidden="true">
+            <circle cx="10" cy="25" r="3.5"></circle>
+            <circle cx="26" cy="11" r="3.5"></circle>
+            <path d="M13 22 L23 14"></path>
           </svg>
         </button>
         <button id="triadExperimentBtn" class="editmodebtn" type="button" aria-label="Triad" title="Triad">
@@ -3008,15 +2972,9 @@ body{
             <circle cx="28" cy="27" r="3.2"></circle>
           </svg>
         </button>
-        <button id="intervalBtn" class="editmodebtn" type="button" aria-label="Intervals" title="Intervals">
-          <svg class="intervalIcon" viewBox="0 0 36 36" aria-hidden="true">
-            <circle cx="10" cy="25" r="3.5"></circle>
-            <circle cx="26" cy="11" r="3.5"></circle>
-            <path d="M13 22 L23 14"></path>
-          </svg>
-        </button><button id="infoBtn" class="editmodebtn" type="button" aria-label="Information"><span class="infoIcon">i</span></button>
       </div>
       <div class="leftSpacer" aria-hidden="true"></div>
+      <button id="infoBtn" class="editmodebtn infoBottomBtn" type="button" aria-label="Information" title="Information"><span class="infoIcon">i</span></button>
       <button id="displayToolsBtn" class="resetbtn displaytoolsbtn" type="button">Tools</button>
       <button id="resetBtn" class="resetbtn" type="button">Reset</button>
     </div>
@@ -3168,6 +3126,7 @@ const KEY_SHARP=[['C','Am'],['C#','A#m'],['D','Bm'],['D#','Cm'],['E','C#m'],['F'
 const BASE_MIDI=[40,45,50,55,59,64];
 
 const S={
+  boxAnchorArmed:false,boxAnchorPoint:null,anchoredBox:null,
   key:'C/Am',mode:null,modeType:'none',acc:'sharp',label:'interval',outColor:'red',tuning:[...TUN],tuningMidi:[...STANDARD_TUNING],tuningTapAvailable:true,
   marks:new Map(),stage:0,pentBox:0,pentBoxFill:false,cagedOn:false,cagedChord:0,cagedPos:0,cagedHarmonyMode:false,cagedRegionCenter:null,cagedHarmonyAnchor:null,fixedBox1:false,fixedBox2:false,fixedBox3:false,fixedBox4:false,fixedBox5:false,fixedBoxFill1:false,fixedBoxFill2:false,fixedBoxFill3:false,fixedBoxFill4:false,fixedBoxFill5:false,triadExperimentOn:false,triadExperimentChord:0,triadStringSet:1,triadTest:false,triadTestBeats:4,triadTestTempo:80,triadTestTimer:null,triadTestFlashTimer:null,triadTestMetroTimer:null,triadTestBeat:0,triadTestNextChord:null,triadTestLastChord:null,triadTestIntro:true,triadTestIntroBeat:0,triadTestScaleStage:0,triadTestScaleMarks:null,triadTestSource:'random',triadTestManual:false,triadTestManualAdvance:false,triadTestManualPreview:false,triadTestProgressIndex:0,triadTestMixedPhrase:null,triadTestMixedIndex:0,triadTestChordSpec:null,intervalMode:false,intervals:new Set(),intervalBaseMarks:null,intervalTest:false,intervalTestAnchor:null,intervalTestCorrect:null,intervalTestPromptPc:null,intervalTestTimer:null,insertMode:'notes',allNotes:false,pendingSwitch:null,showAllBars:false,root:0,triadOn:false,triad:null,
   triadStrings:new Set([2,3,4]),leadingTriad:false,leadingTriadChord:null,triadPent:false,
@@ -3292,6 +3251,7 @@ function populateControls(){
 }
 
 function handleKeyChange(){
+ if(!S.boxAnchorApplying)S.anchoredBox=null;
   const newKey=keySel.value;
   if(!newKey)return;
 
@@ -3327,7 +3287,6 @@ function updateFingerPositionsButton(){
     btn.setAttribute('aria-label','Finger Positions: pentatonic plus non-pentatonic');
   }
 }
-
 
 
 function syncGeneralToggles(){
@@ -3474,6 +3433,7 @@ function render(){
   triadTog.checked=S.triadOn;
   triadSettingsBtn.classList.toggle('on',S.triadStrings.size<6||S.triadPent);
   updateFingerPositionsButton();
+  refreshPentBoxLock();
   updateIntervalButton();
   playTog.checked=S.showAllBars;
   plineTog.checked=S.pLines;
@@ -3505,6 +3465,10 @@ function drawBoard(){
     }
 
     o.style.left=x+'px';
+    if(S.boxAnchorArmed){
+      o.style.cursor='pointer';
+      o.onclick=e=>{e.stopPropagation();choosePentAnchor(i,0)};
+    }
     o.textContent=visibleOpenMark?displayMarkText(visibleOpenMark):noteAt(i,0);
     orow.appendChild(o);
   });
@@ -3529,6 +3493,7 @@ function drawBoard(){
   for(let s=0;s<6;s++)for(let f=1;f<=TOTAL_FRETS;f++){const h=document.createElement('div');h.className='hit';h.style.left=X[s]+'px';h.style.top=(F[f-1]+F[f])/2+'px';h.style.height=Math.max(28,F[f]-F[f-1])+'px';h.onclick=e=>{e.stopPropagation();press(s,f,e)};bd.appendChild(h)}
   renderMarks(X,F);
   renderLeadingTriadDots(X,F);
+  renderPentAnchorPreview(X,F);
 }
 function addInlay(x,y){const d=document.createElement('div');d.className='inlay';d.style.left=x+'px';d.style.top=y+'px';bd.appendChild(d)}
 function chromaticShapeClass(pc){return (((pc-S.root+12)%12)%2===0)?'shapeConcentric':'shapeCircle'}
@@ -3876,11 +3841,10 @@ function fixedBoxSharedAnchor(){
 }
 
 function fixedBoxTargets(boxNum){
+  if(S.anchoredBox&&S.anchoredBox.boxNum===boxNum)return placedPentBoxTargets(S.anchoredBox);
   const shared=fixedBoxSharedAnchor();
   return boxTargets(boxNum,shared);
 }
-
-
 
 
 let triadChordPopupTimer=null;
@@ -4086,7 +4050,6 @@ function fixedBoxCenter(boxNum){
  const fs=pts.map(p=>p.f);
  return (Math.min(...fs)+Math.max(...fs))/2;
 }
-
 
 
 let intervalLabelPopupTimer=null;
@@ -4912,6 +4875,91 @@ function updateFixedBoxButtons(){
 }
 function fixedBoxesActive(){return!!(S.fixedBox1||S.fixedBox2||S.fixedBox3||S.fixedBox4||S.fixedBox5)}
 
+// Anchor: a note on ANY string can be the lowest-string starting interval
+// of the selected box. Generate the virtual box row by row up toward high e.
+// Reference strings retain the standard tuning interval relationships,
+// including the G-to-B adjustment; adjusted to the player's actual tuning.
+const PENT_START_DEGREES={1:9,2:0,3:2,4:4,5:7}; // 6, 1, 2, 3, 5 of parent major
+function placedPentBoxTargets(spec){
+ const {boxNum,anchorS,anchorF}=spec;
+ const rows=PENT_BOX_OFFSETS[boxNum];
+ if(!rows||anchorS<0||anchorS>5)return [];
+ const startOff=rows[0][0];
+ const pts=[];
+ for(let s=anchorS;s<6;s++){
+  const r=s-anchorS;
+  const virtualDelta=STANDARD_TUNING[r]-STANDARD_TUNING[0];
+  const actualDelta=S.tuningMidi[s]-S.tuningMidi[anchorS];
+  for(const off of rows[r]){
+   const f=anchorF+(off-startOff)+virtualDelta-actualDelta;
+   if(f>=0&&f<=TOTAL_FRETS)pts.push({s,f,targetPc:pcAt(s,f)});
+  }
+ }
+ return pts;
+}
+function refreshPentBoxLock(){
+ const b=$('pentBoxLockBtn');if(!b)return;
+ b.classList.toggle('armed',S.boxAnchorArmed);
+ b.setAttribute('aria-pressed',String(S.boxAnchorArmed));
+ b.title=S.boxAnchorArmed?(S.boxAnchorPoint?'Choose a pentatonic box':'Tap any fretboard note'):'Choose a starting note, then a pentatonic box';
+}
+function togglePentBoxLock(){
+ S.boxAnchorArmed=!S.boxAnchorArmed;
+ S.boxAnchorPoint=null;
+ if(S.boxAnchorArmed){
+  // A tap on an empty fretboard must select a note, not open Tuning.
+  S.tuningTapAvailable=false;
+  clearManualEditMode();
+  S.hiFrets.clear();S.hiStrings.clear();S.lastHi=null;
+ }
+ refreshPentBoxLock();render();
+}
+function choosePentAnchor(s,f){
+ if(!S.boxAnchorArmed)return;
+ S.boxAnchorPoint={s,f};
+ refreshPentBoxLock();render();
+}
+function renderPentAnchorPreview(X,F){
+ if(!S.boxAnchorArmed||!S.boxAnchorPoint)return;
+ const {s,f}=S.boxAnchorPoint;
+ const dot=document.createElement('div');dot.className='pentAnchorPreview';
+ dot.style.left=X[s]+'px';
+ if(f===0){dot.style.top='43px';orow.appendChild(dot)}
+ else{dot.style.top=((F[f-1]+F[f])/2)+'px';bd.appendChild(dot)}
+}
+function applyPentAnchorBox(boxNum){
+ if(!S.boxAnchorArmed||!S.boxAnchorPoint)return false;
+ const {s,f}=S.boxAnchorPoint;
+ const majorPc=(pcAt(s,f)-PENT_START_DEGREES[boxNum]+120)%12;
+ const pair=keySet().find(k=>ni(k[0])===majorPc);
+ if(!pair)return false;
+ S.anchoredBox={boxNum,anchorS:s,anchorF:f};
+ for(let n=1;n<=5;n++){
+  S['fixedBox'+n]=n===boxNum;
+  S['fixedBoxFill'+n]=false;
+ }
+ S.boxAnchorArmed=false;
+ S.boxAnchorPoint=null;
+ S.stage=0;S.pentBox=0;S.pentBoxFill=false;
+ S.cagedOn=false;S.cagedHarmonyMode=false;S.cagedHarmonyAnchor=null;
+ S.triadExperimentOn=false;
+ S.hiFrets.clear();S.hiStrings.clear();S.lastHi=null;
+ refreshPentBoxLock();
+ // Let the app's regular key-change path update all dependent UI state.
+ keySel.value=pair[0]+'/'+pair[1];
+ // Keep the custom shape placement while changing the parent major key.
+ // Normal key changes intentionally clear anchoredBox, but this particular
+ // key change is part of the anchored placement operation itself.
+ S.boxAnchorApplying=true;
+ try{
+  handleKeyChange();
+ }finally{
+  S.boxAnchorApplying=false;
+ }
+ updateFixedBoxButtons();updateTriadExperimentButton();
+ return true;
+}
+
 // Position-first Box entry. If exactly one fret number is highlighted, tapping
 // a Box button means: place the nut-side/top edge of that standard box at that
 // fret, derive the corresponding major key, then return to ordinary key+box
@@ -4965,6 +5013,8 @@ function rebuildFixedBoxes(){
  rebuildExperimentDisplay();
 }
 function toggleFixedBoxFill(n){
+ if(S.boxAnchorArmed){if(S.boxAnchorPoint)applyPentAnchorBox(n);return;}
+ S.anchoredBox=null;
  if(n<1||n>5)return;
  if(!S['fixedBox'+n])S['fixedBox'+n]=true;
  S['fixedBoxFill'+n]=!S['fixedBoxFill'+n];
@@ -4980,6 +5030,9 @@ function toggleFixedBoxFill(n){
 }
 
 function toggleFixedBox(n){
+ if(applyPentAnchorBox(n))return;
+ if(S.boxAnchorArmed)return; // A fretboard note must be selected first.
+ S.anchoredBox=null;
  if(n>=1&&n<=5 && placeFixedBoxFromSingleSelectedFret(n))return;
  if(n>=1&&n<=5){
   S['fixedBox'+n]=!S['fixedBox'+n];
@@ -5539,6 +5592,7 @@ function cycleFretboardLabelMode(){
  render();
 }
 function press(s,f,evt=null){
+  if(S.boxAnchorArmed){choosePentAnchor(s,f);return;}
   if(fretboardLabelModeCanCycle() && S.marks.has(keyOf(s,f))){
     cycleFretboardLabelMode();
     return;
@@ -5719,11 +5773,13 @@ function forceOpeningTriadState(){
 }
 
 function resetApp(){
+  S.boxAnchorArmed=false;S.boxAnchorPoint=null;S.anchoredBox=null;
+  refreshPentBoxLock();
   S.key='C/Am';
   S.mode=null;
   S.modeType='none';
   S.acc='sharp';
-  
+
   S.tuning=[...TUN];
   S.tuningMidi=[...STANDARD_TUNING];
   S.tuningTapAvailable=true;
@@ -5977,6 +6033,8 @@ const box2Btn=$('box2Btn');
 const box3Btn=$('box3Btn');
 const box4Btn=$('box4Btn');
 const box5Btn=$('box5Btn');
+const pentBoxLockBtn=$('pentBoxLockBtn');
+pentBoxLockBtn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();togglePentBoxLock()});
 const triadExperimentBtn=$('triadExperimentBtn');
 const intervalBtn=$('intervalBtn');
 const intervalPopup=$('intervalPopup');
@@ -5999,8 +6057,6 @@ function bindDirectTriadAutoOff(el){
  keySel,
  modeSel
 ].forEach(bindDirectTriadAutoOff);
-
-
 
 
 [keySel,modeSel].forEach(sel=>{
@@ -6294,7 +6350,6 @@ if(leadingTriadCheck)leadingTriadCheck.onchange=applyTriadDialogLive;
 if(triadPentCheck)triadPentCheck.onchange=applyTriadDialogLive;
 
 
-
 function closePopupVisualsImmediately(){
   S.chordDialogOpen=false;
   S.displayDialogOpen=false;
@@ -6316,8 +6371,6 @@ function guardTopSelect(el){
 }
 guardTopSelect(keySel);
 guardTopSelect(modeSel);
-
-
 
 
 window.onresize=()=>{render();
@@ -6371,31 +6424,9 @@ if(document.readyState==='loading'){
 window.addEventListener('load',forceInitialFullRender,{once:true});
 
 
-
 // Suppress iOS/Dropbox Preview rubber-band movement of the whole document.
 // Keep touch scrolling available only inside explicitly scrollable popup/list areas.
 (function installViewportBounceGuard(){
-  const scrollableSelector=[
-    '.intervalPopup',
-    '.interval-popup-card',
-    '.triadStringPopup',
-    '.tuning-popup',
-    '#tuningPresetList',
-    '.tuning-preset-list',
-    '.toolpopup',
-    '.popup',
-    '[data-scrollable="true"]'
-  ].join(',');
-
-  function canScrollElement(el){
-    if(!el)return false;
-    const scroller=el.closest&&el.closest(scrollableSelector);
-    if(!scroller)return false;
-    return scroller.scrollHeight>scroller.clientHeight+1;
-  }
-
-  
-
   // Defensive reset in case the preview host tries to shift document scroll.
   window.addEventListener('scroll',()=>{
     if(window.scrollX!==0||window.scrollY!==0)window.scrollTo(0,0);
@@ -6420,7 +6451,8 @@ window.addEventListener('load',forceInitialFullRender,{once:true});
  ['#box3Btn','Box 3','Tap: show or hide pentatonic Box 3. If exactly one fret number is selected first (including fret 0 for open strings), Tap instead places the TOP (nut-side edge) of Box 3 at that fret, automatically changes the key, clears the fret selection, and then behaves exactly like an ordinary key + Box 3 selection. Long press: add or remove the 4 and 7—the two non-pentatonic diatonic notes—around Box 3.'],
  ['#box4Btn','Box 4','Tap: show or hide pentatonic Box 4. If exactly one fret number is selected first (including fret 0 for open strings), Tap instead places the TOP (nut-side edge) of Box 4 at that fret, automatically changes the key, clears the fret selection, and then behaves exactly like an ordinary key + Box 4 selection. Long press: add or remove the 4 and 7—the two non-pentatonic diatonic notes—around Box 4.'],
  ['#box5Btn','Box 5','Tap: show or hide pentatonic Box 5. If exactly one fret number is selected first (including fret 0 for open strings), Tap instead places the TOP (nut-side edge) of Box 5 at that fret, automatically changes the key, clears the fret selection, and then behaves exactly like an ordinary key + Box 5 selection. Long press: add or remove the 4 and 7—the two non-pentatonic diatonic notes—around Box 5.'],
- ['#triadBtn','Triad','Tap: show the triad for the current diatonic chord; repeated taps cycle 1 through 7. With no Box selected, all valid close-position voicings on the chosen string set are shown. With Box button(s) active, Guit-Map chooses the best nearby voicing in that region. Long press: open Triad settings. Choose string set 1–3, 2–4, 3–5, or 4–6; choose Random, a progression, or Mixed phrases; optionally choose Manual; and set meter and tempo for Triad Test.'],
+ ['#triadExperimentBtn','Triad','Tap: show the triad for the current diatonic chord; repeated taps cycle 1 through 7. With no Box selected, all valid close-position voicings on the chosen string set are shown. With Box button(s) active, Guit-Map chooses the best nearby voicing in that region. Long press: open Triad settings. Choose string set 1–3, 2–4, 3–5, or 4–6; choose Random, a progression, or Mixed phrases; optionally choose Manual; and set meter and tempo for Triad Test.'],
+ ['#pentBoxLockBtn','Anchor','Tap Anchor, select a fretboard note (white dot), then tap a pentatonic Box. The selected note determines the interval and the parent major key. The shape begins on the selected string and continues toward the high e-string, leaving lower strings empty. Tap Anchor again to cancel before placement.'],
  ['#intervalBtn','Interval','Tap: open the Interval panel. Select one or more intervals, then tap a displayed/reference note on the fretboard. Guit-Map shows the selected interval above that note within the nearby fret range. The panel also contains Test: choose an interval plus Test to practice finding that interval from randomly presented reference notes. Interval has no long-press function.'],
  ['#infoBtn','Info','Tap: turn Information mode on. While it is on, normal controls are blocked and tapping a control explains it instead of operating it. Tap Info again to leave Information mode. Info has no long-press function.'],
  ['#keySel','Key','Tap: choose the parent key. Changing the key recalculates scale, pentatonic, chord, Box, CAGED, interval, and triad relationships for the selected key. There is no long-press function.'],
