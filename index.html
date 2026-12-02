@@ -3126,7 +3126,7 @@ const KEY_SHARP=[['C','Am'],['C#','A#m'],['D','Bm'],['D#','Cm'],['E','C#m'],['F'
 const BASE_MIDI=[40,45,50,55,59,64];
 
 const S={
-  boxAnchorArmed:false,boxAnchorPoint:null,anchoredBox:null,
+  boxAnchorArmed:false,boxAnchorPoint:null,boxKeyAnchor:null,anchoredBox:null,
   key:'C/Am',mode:null,modeType:'none',acc:'sharp',label:'interval',outColor:'red',tuning:[...TUN],tuningMidi:[...STANDARD_TUNING],tuningTapAvailable:true,
   marks:new Map(),stage:0,pentBox:0,pentBoxFill:false,cagedOn:false,cagedChord:0,cagedPos:0,cagedHarmonyMode:false,cagedRegionCenter:null,cagedHarmonyAnchor:null,fixedBox1:false,fixedBox2:false,fixedBox3:false,fixedBox4:false,fixedBox5:false,fixedBoxFill1:false,fixedBoxFill2:false,fixedBoxFill3:false,fixedBoxFill4:false,fixedBoxFill5:false,triadExperimentOn:false,triadExperimentChord:0,triadStringSet:1,triadTest:false,triadTestBeats:4,triadTestTempo:80,triadTestTimer:null,triadTestFlashTimer:null,triadTestMetroTimer:null,triadTestBeat:0,triadTestNextChord:null,triadTestLastChord:null,triadTestIntro:true,triadTestIntroBeat:0,triadTestScaleStage:0,triadTestScaleMarks:null,triadTestSource:'random',triadTestManual:false,triadTestManualAdvance:false,triadTestManualPreview:false,triadTestProgressIndex:0,triadTestMixedPhrase:null,triadTestMixedIndex:0,triadTestChordSpec:null,intervalMode:false,intervals:new Set(),intervalBaseMarks:null,intervalTest:false,intervalTestAnchor:null,intervalTestCorrect:null,intervalTestPromptPc:null,intervalTestTimer:null,insertMode:'notes',allNotes:false,pendingSwitch:null,showAllBars:false,root:0,triadOn:false,triad:null,
   triadStrings:new Set([2,3,4]),leadingTriad:false,leadingTriadChord:null,triadPent:false,
@@ -3251,14 +3251,39 @@ function populateControls(){
 }
 
 function handleKeyChange(){
- if(!S.boxAnchorApplying)S.anchoredBox=null;
   const newKey=keySel.value;
   if(!newKey)return;
+  // iOS Safari may fire input and change for one selection. Avoid a second
+  // pass that would discard the box placement made by the first event.
+  if(newKey===S.key&&!S.boxAnchorApplying)return;
 
   const oldMajor=(S.key||'C/Am').split('/')[0];
   const newMajor=newKey.split('/')[0];
   const oldRoot=ni(oldMajor);
   const newRoot=ni(newMajor);
+
+  let preserveAnchored=!!S.boxAnchorApplying;
+  if(S.boxAnchorArmed&&S.boxKeyAnchor){
+    const nearest=nearestPentBoxAtAnchor(S.boxKeyAnchor.s,S.boxKeyAnchor.f,newRoot);
+    if(nearest){
+      // Carry the current box's 4&7 layer into the box selected for the
+      // new key. It is a display choice, not a property of the box number.
+      const oldBox=selectedFixedBoxNumbers()[0];
+      const keepFourSeven=!!S['fixedBoxFill'+oldBox];
+      S.anchoredBox={boxNum:nearest.boxNum,anchorS:S.boxKeyAnchor.s,anchorF:nearest.f};
+      for(let n=1;n<=5;n++){
+        S['fixedBox'+n]=(n===nearest.boxNum);
+        S['fixedBoxFill'+n]=(n===nearest.boxNum)&&keepFourSeven;
+      }
+      S.stage=0;S.pentBox=0;S.pentBoxFill=false;
+      S.cagedOn=false;S.cagedHarmonyMode=false;S.cagedHarmonyAnchor=null;
+      S.boxAnchorArmed=false;
+      S.boxAnchorPoint=null;
+      S.boxKeyAnchor=null;
+      preserveAnchored=true;
+    }
+  }
+  if(!preserveAnchored)S.anchoredBox=null;
 
   S.key=newKey;
   S.prevKeyRoot=newRoot;
@@ -3266,7 +3291,8 @@ function handleKeyChange(){
   transposeSegments(keyShiftDelta(oldRoot,newRoot));
   if(S.triadExperimentOn||fixedBoxesActive())rebuildExperimentDisplay();else if(S.cagedOn)rebuildCaged();else if(S.pentBox)rebuildPentBox();else rebuildPositions();
   syncSegmentMarks();
-
+  refreshPentBoxLock();
+  updateFixedBoxButtons();
   render();
 }
 
@@ -4880,6 +4906,40 @@ function fixedBoxesActive(){return!!(S.fixedBox1||S.fixedBox2||S.fixedBox3||S.fi
 // Reference strings retain the standard tuning interval relationships,
 // including the G-to-B adjustment; adjusted to the player's actual tuning.
 const PENT_START_DEGREES={1:9,2:0,3:2,4:4,5:7}; // 6, 1, 2, 3, 5 of parent major
+
+// The starting dot of the one displayed box, on its actual lowest-used string.
+// This may be the low E for an ordinary box or another string for a box
+// previously placed using Anchor.
+function currentlyDisplayedPentAnchor(){
+ const boxes=selectedFixedBoxNumbers();
+ if(boxes.length!==1)return null;
+ const boxNum=boxes[0];
+ if(S.anchoredBox&&S.anchoredBox.boxNum===boxNum){
+  return {s:S.anchoredBox.anchorS,f:S.anchoredBox.anchorF};
+ }
+ const firstStringDots=fixedBoxTargets(boxNum).filter(p=>p.s===0);
+ if(!firstStringDots.length)return null;
+ return {s:0,f:Math.min(...firstStringDots.map(p=>p.f))};
+}
+
+// Given a retained physical fret, choose the closest possible pentatonic
+// starting interval in the new major key. Prefer the EXACT same fret/note;
+// if it is no longer a major-pentatonic tone, shift as little as possible on
+// that same string. A tie favors the lower fret.
+function nearestPentBoxAtAnchor(s,originalF,newMajorPc){
+ let best=null;
+ for(let f=0;f<=TOTAL_FRETS;f++){
+  const degree=(pcAt(s,f)-newMajorPc+12)%12;
+  for(let boxNum=1;boxNum<=5;boxNum++){
+   if(PENT_START_DEGREES[boxNum]!==degree)continue;
+   const score=Math.abs(f-originalF);
+   if(!best||score<best.score||(score===best.score&&f<best.f)){
+    best={boxNum,f,score};
+   }
+  }
+ }
+ return best;
+}
 function placedPentBoxTargets(spec){
  const {boxNum,anchorS,anchorF}=spec;
  const rows=PENT_BOX_OFFSETS[boxNum];
@@ -4901,13 +4961,21 @@ function refreshPentBoxLock(){
  const b=$('pentBoxLockBtn');if(!b)return;
  b.classList.toggle('armed',S.boxAnchorArmed);
  b.setAttribute('aria-pressed',String(S.boxAnchorArmed));
- b.title=S.boxAnchorArmed?(S.boxAnchorPoint?'Choose a pentatonic box':'Tap any fretboard note'):'Choose a starting note, then a pentatonic box';
+ b.title=S.boxAnchorArmed
+  ? (S.boxAnchorPoint?'Choose a pentatonic box'
+    : S.boxKeyAnchor?'Change key to find the nearest box, or tap a new fretboard note'
+    : 'Tap any fretboard note')
+  : 'Select a box and change key while holding its position, or choose a new starting note';
 }
 function togglePentBoxLock(){
  S.boxAnchorArmed=!S.boxAnchorArmed;
  S.boxAnchorPoint=null;
+ S.boxKeyAnchor=null;
  if(S.boxAnchorArmed){
-  // A tap on an empty fretboard must select a note, not open Tuning.
+  // When one box is visible, retain its starting finger position for the next
+  // key change. Tapping another fret position still starts the original
+  // Anchor -> note -> box workflow.
+  S.boxKeyAnchor=currentlyDisplayedPentAnchor();
   S.tuningTapAvailable=false;
   clearManualEditMode();
   S.hiFrets.clear();S.hiStrings.clear();S.lastHi=null;
@@ -4916,6 +4984,7 @@ function togglePentBoxLock(){
 }
 function choosePentAnchor(s,f){
  if(!S.boxAnchorArmed)return;
+ S.boxKeyAnchor=null;
  S.boxAnchorPoint={s,f};
  refreshPentBoxLock();render();
 }
@@ -4940,6 +5009,7 @@ function applyPentAnchorBox(boxNum){
  }
  S.boxAnchorArmed=false;
  S.boxAnchorPoint=null;
+ S.boxKeyAnchor=null;
  S.stage=0;S.pentBox=0;S.pentBoxFill=false;
  S.cagedOn=false;S.cagedHarmonyMode=false;S.cagedHarmonyAnchor=null;
  S.triadExperimentOn=false;
@@ -5014,7 +5084,9 @@ function rebuildFixedBoxes(){
 }
 function toggleFixedBoxFill(n){
  if(S.boxAnchorArmed){if(S.boxAnchorPoint)applyPentAnchorBox(n);return;}
- S.anchoredBox=null;
+ // Enabling 4&7 must not discard a box placed from an arbitrary string.
+ // Preserve its starting position when toggling its own extra scale tones.
+ if(S.anchoredBox&&S.anchoredBox.boxNum!==n)S.anchoredBox=null;
  if(n<1||n>5)return;
  if(!S['fixedBox'+n])S['fixedBox'+n]=true;
  S['fixedBoxFill'+n]=!S['fixedBoxFill'+n];
@@ -5773,7 +5845,7 @@ function forceOpeningTriadState(){
 }
 
 function resetApp(){
-  S.boxAnchorArmed=false;S.boxAnchorPoint=null;S.anchoredBox=null;
+  S.boxAnchorArmed=false;S.boxAnchorPoint=null;S.boxKeyAnchor=null;S.anchoredBox=null;
   refreshPentBoxLock();
   S.key='C/Am';
   S.mode=null;
